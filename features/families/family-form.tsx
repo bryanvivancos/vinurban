@@ -78,7 +78,7 @@ export function FamilyForm({ family }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="street">Calle *</Label>
-          <Input id="street" placeholder="La Felicidad" {...register("street")} />
+          <Input id="street" placeholder="Los Pinos" {...register("street")} />
           {errors.street && (
             <p className="text-sm text-destructive">
               {errors.street.message as string}
@@ -87,7 +87,7 @@ export function FamilyForm({ family }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="block">Manzana *</Label>
-          <Input id="block" placeholder="D" {...register("block")} />
+          <Input id="block" placeholder="B" {...register("block")} />
           {errors.block && (
             <p className="text-sm text-destructive">
               {errors.block.message as string}
@@ -96,7 +96,7 @@ export function FamilyForm({ family }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="lot">Lote *</Label>
-          <Input id="lot" placeholder="5" {...register("lot")} />
+          <Input id="lot" placeholder="12" {...register("lot")} />
           {errors.lot && (
             <p className="text-sm text-destructive">
               {errors.lot.message as string}
@@ -105,7 +105,7 @@ export function FamilyForm({ family }: Props) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="stage">Etapa *</Label>
-          <Input id="stage" placeholder="6" {...register("stage")} />
+          <Input id="stage" placeholder="4" {...register("stage")} />
           {errors.stage && (
             <p className="text-sm text-destructive">
               {errors.stage.message as string}
