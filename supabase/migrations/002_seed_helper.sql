@@ -1,0 +1,18 @@
+-- Instalación inicial del SuperAdmin
+--
+-- 1. Crear UN usuario en Authentication → Users (Add user) con correo y contraseña.
+-- 2. El trigger crea el registro en public.users.
+-- 3. Ejecutar (reemplazar el UUID):
+--
+--   update public.users
+--   set role = 'superadmin',
+--       name = 'SuperAdmin',
+--       username = 'superadmin',
+--       email = (select email from auth.users where id = '<uuid>'),
+--       is_active = true
+--   where id = '<uuid>';
+--
+-- Login SuperAdmin: correo de Auth.
+-- Login admin/vigilante: solo username (sin correo).
+--
+-- A partir de ahí, crear admin y vigilante desde la app (módulo Usuarios).
