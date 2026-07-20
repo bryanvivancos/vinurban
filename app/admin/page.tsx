@@ -4,6 +4,8 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardStatsCards } from "@/components/dashboard-stats";
+import { DownloadQrsPdfButton } from "@/features/families/download-qrs-pdf-button";
+import { FamiliesImportExport } from "@/features/families/families-import-export";
 import {
   FamiliesFilters,
   FamiliesTable,
@@ -47,13 +49,17 @@ export default async function AdminDashboardPage({
             Control de pagos de vigilancia
           </p>
         </div>
-        <Button
-          render={<Link href="/admin/families/new" />}
-          className="bg-teal-700 hover:bg-teal-800"
-        >
-          <Plus className="size-4" />
-          Nueva familia
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <FamiliesImportExport families={families} />
+          <DownloadQrsPdfButton families={families} />
+          <Button
+            render={<Link href="/admin/families/new" />}
+            className="bg-teal-700 hover:bg-teal-800"
+          >
+            <Plus className="size-4" />
+            Nueva familia
+          </Button>
+        </div>
       </div>
 
       <DashboardStatsCards stats={stats} />

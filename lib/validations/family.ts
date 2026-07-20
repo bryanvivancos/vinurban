@@ -15,10 +15,10 @@ export const familySchema = z.object({
     .optional()
     .or(z.literal(""))
     .transform((v) => (v ? v : null)),
-  street: z.string().trim().min(1, "Calle obligatoria"),
-  block: z.string().trim().min(1, "Manzana obligatoria"),
-  lot: z.string().trim().min(1, "Lote obligatorio"),
-  stage: z.string().trim().min(1, "Etapa obligatoria"),
+  street: z.string().trim(),
+  block: z.string().trim(),
+  lot: z.string().trim(),
+  stage: z.string().trim(),
   notes: z
     .string()
     .trim()

@@ -1,4 +1,6 @@
 import QRCode from "qrcode";
+import { jsPDF } from "jspdf";
+import { format } from "date-fns";
 
 /** QR payload is only the family UUID — never personal data. */
 export async function generateQrDataUrl(familyId: string): Promise<string> {
@@ -40,4 +42,39 @@ export function printQrDataUrl(dataUrl: string, title: string) {
 </body>
 </html>`);
   win.document.close();
+}
+
+/** One QR per A4 page, owner name centered below. */
+export async function downloadAllQrsPdf(
+  families: { qr_code: string; owner_name: string }[]
+) {
+  if (!families.length) {
+    throw new Error("No hay familias para exportar");
+  }
+
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const qrSize = 80;
+  const x = (pageW - qrSize) / 2;
+  const y = (pageH - qrSize) / 2 - 10;
+
+  for (let i = 0; i < families.length; i++) {
+    if (i > 0) doc.addPage();
+
+    const family = families[i];
+    const dataUrl = await generateQrDataUrl(family.qr_code);
+    doc.addImage(dataUrl, "PNG", x, y, qrSize, qrSize);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
+
+    const nameLines = doc.splitTextToSize(family.owner_name, pageW - 40);
+    doc.text(nameLines, pageW / 2, y + qrSize + 12, {
+      align: "center",
+    });
+  }
+
+  doc.save(`qrs-familias-${format(new Date(), "yyyy-MM-dd")}.pdf`);
 }

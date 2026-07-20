@@ -5,5 +5,16 @@ export function formatAddress(parts: {
   lot: string;
   stage: string;
 }): string {
-  return `Calle ${parts.street.trim()} Mz ${parts.block.trim()} Lote ${parts.lot.trim()} Etapa ${parts.stage.trim()}`;
+  const segments: string[] = [];
+  const street = parts.street.trim();
+  const block = parts.block.trim();
+  const lot = parts.lot.trim();
+  const stage = parts.stage.trim();
+
+  if (street) segments.push(`Calle ${street}`);
+  if (block) segments.push(`Mz ${block}`);
+  if (lot) segments.push(`Lote ${lot}`);
+  if (stage) segments.push(`Etapa ${stage}`);
+
+  return segments.length > 0 ? segments.join(" ") : "Sin dirección";
 }

@@ -131,12 +131,15 @@ export async function createFamily(raw: FamilyFormValues) {
     .select("*")
     .single();
 
-  if (error) {
-    if (isUniqueViolation(error)) {
-      return { error: "Ya existe una familia en esa dirección" };
+    if (error) {
+      if (isUniqueViolation(error)) {
+        return {
+          error:
+            "Ya existe una familia con esa dirección completa (calle, manzana, lote y etapa)",
+        };
+      }
+      return { error: error.message };
     }
-    return { error: error.message };
-  }
 
   revalidatePath("/admin");
   return { data: enrichFamily(data as Family) };
@@ -165,12 +168,15 @@ export async function updateFamily(id: string, raw: FamilyFormValues) {
     .select("*")
     .single();
 
-  if (error) {
-    if (isUniqueViolation(error)) {
-      return { error: "Ya existe una familia en esa dirección" };
+    if (error) {
+      if (isUniqueViolation(error)) {
+        return {
+          error:
+            "Ya existe una familia con esa dirección completa (calle, manzana, lote y etapa)",
+        };
+      }
+      return { error: error.message };
     }
-    return { error: error.message };
-  }
 
   revalidatePath("/admin");
   revalidatePath(`/admin/families/${id}/edit`);
@@ -186,6 +192,79 @@ export async function deleteFamily(id: string) {
 
   revalidatePath("/admin");
   return { success: true };
+}
+
+export type ImportFamilyInput = {
+  owner_name: string;
+  phone: string | null;
+  street: string;
+  block: string;
+  lot: string;
+  stage: string;
+  notes: string | null;
+  paid_until_date: string;
+};
+
+export async function importFamilies(rows: ImportFamilyInput[]) {
+  await requireRole(["admin", "superadmin"]);
+
+  if (!rows.length) {
+    return { error: "No hay filas para importar" as const };
+  }
+
+  if (rows.length > 500) {
+    return { error: "Máximo 500 familias por importación" as const };
+  }
+
+  const supabase = await createClient();
+  let imported = 0;
+  const errors: { row: number; message: string }[] = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const parsed = familySchema.safeParse(row);
+    if (!parsed.success) {
+      errors.push({
+        row: i + 1,
+        message: parsed.error.issues[0]?.message ?? "Datos inválidos",
+      });
+      continue;
+    }
+
+    const id = crypto.randomUUID();
+    const paidUntil =
+      /^\d{4}-\d{2}-\d{2}$/.test(row.paid_until_date)
+        ? row.paid_until_date
+        : "1970-01-01";
+
+    const { error } = await supabase.from("families").insert({
+      id,
+      owner_name: parsed.data.owner_name,
+      phone: parsed.data.phone,
+      street: parsed.data.street,
+      block: parsed.data.block,
+      lot: parsed.data.lot,
+      stage: parsed.data.stage,
+      notes: parsed.data.notes,
+      qr_code: id,
+      paid_until_date: paidUntil,
+    });
+
+    if (error) {
+      errors.push({
+        row: i + 1,
+        message: isUniqueViolation(error)
+          ? `Dirección completa duplicada: ${parsed.data.street} Mz ${parsed.data.block} Lote ${parsed.data.lot} Etapa ${parsed.data.stage}`
+          : error.message,
+      });
+      continue;
+    }
+
+    imported += 1;
+  }
+
+  revalidatePath("/admin");
+  return { imported, errors, total: rows.length };
 }
 
 export async function updateFamilyPayment(

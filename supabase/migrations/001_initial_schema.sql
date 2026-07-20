@@ -15,21 +15,25 @@ create table public.users (
 );
 
 -- Families (address derived from street/block/lot/stage — never stored)
+-- Address parts may be empty; uniqueness only when all four are filled (see also 006).
 create table public.families (
   id uuid primary key default gen_random_uuid(),
   owner_name text not null,
   phone text,
-  street text not null,
-  block text not null,
-  lot text not null,
-  stage text not null,
+  street text not null default '',
+  block text not null default '',
+  lot text not null default '',
+  stage text not null default '',
   notes text,
   qr_code text not null unique,
   paid_until_date date not null default '1970-01-01',
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint families_unique_address unique (street, block, lot, stage)
+  updated_at timestamptz not null default now()
 );
+
+create unique index families_unique_address
+  on public.families (street, block, lot, stage)
+  where street <> '' and block <> '' and lot <> '' and stage <> '';
 
 create index families_owner_name_idx on public.families (owner_name);
 create index families_paid_until_date_idx on public.families (paid_until_date);

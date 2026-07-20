@@ -77,40 +77,20 @@ export function FamilyForm({ family }: Props) {
           <Input id="phone" type="tel" {...register("phone")} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="street">Calle *</Label>
+          <Label htmlFor="street">Calle</Label>
           <Input id="street" placeholder="Los Pinos" {...register("street")} />
-          {errors.street && (
-            <p className="text-sm text-destructive">
-              {errors.street.message as string}
-            </p>
-          )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="block">Manzana *</Label>
+          <Label htmlFor="block">Manzana</Label>
           <Input id="block" placeholder="B" {...register("block")} />
-          {errors.block && (
-            <p className="text-sm text-destructive">
-              {errors.block.message as string}
-            </p>
-          )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="lot">Lote *</Label>
+          <Label htmlFor="lot">Lote</Label>
           <Input id="lot" placeholder="12" {...register("lot")} />
-          {errors.lot && (
-            <p className="text-sm text-destructive">
-              {errors.lot.message as string}
-            </p>
-          )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="stage">Etapa *</Label>
+          <Label htmlFor="stage">Etapa</Label>
           <Input id="stage" placeholder="4" {...register("stage")} />
-          {errors.stage && (
-            <p className="text-sm text-destructive">
-              {errors.stage.message as string}
-            </p>
-          )}
         </div>
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="notes">Observaciones</Label>
